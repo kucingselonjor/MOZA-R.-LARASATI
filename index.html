@@ -69,7 +69,12 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)
 let list,n,score,streak,right,wrong,timer,left,opts,done,nama='',topik='semua';
 const LIMIT=25;
 function board(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
-function ranks(){const b=board();return b.length?'<ol>'+b.map(x=>`<li>${esc(x.n)}: <b>${x.s}</b> (${esc(x.t)})</li>`).join('')+'</ol>':'<p>Belum ada skor. Jadilah yang pertama!</p>'}
+function ranks(){const b=board();return b.length?'<div><ol>'+b.map(x=>`<li>${esc(x.n)}: <b>${x.s}</b> (${esc(x.t)})</li>`).join('')+'</ol><button type="button" onclick="hapus(this)">Hapus riwayat skor</button></div>':'<p>Belum ada skor. Jadilah yang pertama!</p>'}
+function hapus(b){
+ if(!b.dataset.yakin){b.dataset.yakin=1;b.textContent='Yakin hapus? Tekan sekali lagi';return}
+ try{localStorage.removeItem(KEY)}catch(e){}
+ b.parentNode.innerHTML='<p>Belum ada skor. Jadilah yang pertama!</p>';
+}
 function home(){
  clearInterval(timer);list=null;
  app.innerHTML=`<h1>Minna No Nihongo<br>Chapter 23 Quiz</h1>
