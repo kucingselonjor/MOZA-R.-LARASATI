@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minna No Nihongo Chapter 23 Quiz</title>
+<meta name="claude:search" content="Kuis bahasa Jepang berwarna bergaya Kahoot untuk siswa SMA. Menjawab soal pola toki dan to dari Minna no Nihongo 1 Bab 23 dengan waktu, skor, dan papan peringkat di perangkat.">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F9DEE5;--card:#fff;--ink:#4a1f2e;--sun:#799F76;--head:#4a1f2e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2b151d;--card:#43222e;--ink:#F9DEE5;--head:#F9DEE5;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#2b151d;--card:#43222e;--ink:#F9DEE5;--head:#F9DEE5;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--head);font:500 1rem/1.6 "M PLUS Rounded 1c",system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:clamp(2rem,8vw,3.4rem);line-height:1.15;margin:16px 0;color:var(--head);text-shadow:0 3px 0 #799F7688}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 6px 0 #0004}
+button,input{font:800 1rem "M PLUS Rounded 1c",system-ui,sans-serif;border-radius:14px;border:0;padding:14px 18px}
+button{cursor:pointer;box-shadow:0 5px 0 #0005;background:var(--sun);color:#4a1f2e}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #0005}
+:focus-visible{outline:4px solid var(--head);outline-offset:2px}
+input{width:100%;background:#fff;color:#4a1f2e;border:3px solid #799F76;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ans{color:#4a1f2e;text-align:left;font-size:1.2rem;min-height:84px}
+.a0,.a3{background:#799F76}.a1,.a2{background:#F9DEE5;border:3px solid #799F76}
+.ans:disabled{opacity:.35;cursor:default}.ans.ok{opacity:1;outline:5px solid var(--head)}.ans.no{opacity:.8}
+.q{font-size:clamp(1.25rem,4.5vw,1.8rem);font-weight:800;text-align:center;position:relative}
+rt{font-size:.5em}
+.u{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;line-height:1.3;margin:0 1px}.u i{font-style:normal;font-weight:500;font-size:max(.5em,10px)}
+#bar{height:14px;background:#0004;border-radius:9px;overflow:hidden}
+#bar i{display:block;height:100%;background:var(--sun)}
+.hanko{display:inline-block;border:5px solid;border-radius:50%;width:120px;height:120px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1.6rem;transform:rotate(-12deg);animation:cap .3s}
+@keyframes cap{from{transform:scale(2.2) rotate(-12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.off .u i{display:none}
+.tg{display:block;margin:12px 16px 0 auto;padding:8px 14px}
+</style>
+</head>
+<body>
+<button class="tg" id="tg" type="button"></button>
+<main id="app" aria-live="polite"></main>
+<script>
+// Format soal: [topik, instruksi, kalimat, [jawaban benar, pengecoh...], penjelasan]
+// {漢字|かな} menjadi furigana
+const Q=[
+['toki','Lengkapi kalimat','{図書館|としょかん}で{本|ほん}を＿＿とき、カードが{要|い}ります。',['{借|か}りる','{借|か}ります','{借|か}りて','{借|か}り'],'Sebelum とき, kata kerja memakai bentuk biasa: {借|か}りるとき.'],
+['to','Lengkapi kalimat','このボタンを＿＿と、お{釣|つ}りが{出|で}ます。',['{押|お}す','{押|お}し','{押|お}して','{押|お}した'],'Kata kerja bentuk kamus + と: jika ditekan, kembalian keluar.'],
+['toki','Lengkapi kalimat','{道|みち}を＿＿とき、{車|くるま}に{気|き}をつけます。',['わたる','わたります','わたって','わたり'],'わたるとき = ketika akan menyeberang jalan.'],
+['toki','Kue dibeli dalam perjalanan pulang','うちへ＿＿とき、ケーキを{買|か}います。',['{帰|かえ}る','{帰|かえ}った','{帰|かえ}って','{帰|かえ}ります'],'Bentuk kamus: belum sampai rumah saat membeli.'],
+['toki','Salam diucapkan setelah sampai di rumah','うちへ＿＿とき、「ただいま」と{言|い}います。',['{帰|かえ}った','{帰|かえ}る','{帰|かえ}って','{帰|かえ}ります'],'Bentuk た: sudah sampai rumah, baru berkata ただいま.'],
+['toki','Pilih sambungan yang tepat','ひま＿＿とき、{本|ほん}を{読|よ}みます。',['な','の','い','だ'],'Kata sifat な + な + とき.'],
+['toki','Pilih sambungan yang tepat','{学生|がくせい}＿＿とき、アルバイトをしました。',['の','な','に','だ'],'Kata benda + の + とき.'],
+['toki','Lengkapi kalimat','{使|つか}い{方|かた}が＿＿とき、わたしに{聞|き}いてください。',['わからない','わからなくて','わかりません','わからないの'],'Bentuk ない langsung diikuti とき.'],
+['to','Pilih lanjutan yang tepat','これをまわすと、＿＿',['{音|おと}が{大|おお}きくなります。','{音|おと}を{大|おお}きくしてください。','{音|おと}を{大|おお}きくしましょう。','{音|おと}を{大|おお}きくしたいです。'],'Setelah と tidak boleh permintaan, ajakan, atau keinginan.'],
+['to','Lengkapi kalimat','{右|みぎ}へまがると、{郵便局|ゆうびんきょく}が＿＿。',['あります','あってください','ありましょう','ありたいです'],'と menyatakan hasil yang pasti terjadi.'],
+['toki','Menurut {例文|れいぶん}, kapan Santos membeli baju dan sepatu?','サントスさんは どこで {服|ふく}や{靴|くつ}を{買|か}いますか。',['{国|くに}へ{帰|かえ}ったとき','{日本|にほん}へ{来|き}たとき','ひまなとき','{学生|がくせい}のとき'],'Ia membelinya saat sudah pulang ke negaranya, karena ukuran di Jepang kecil.'],
+['toki','Menurut {例文|れいぶん}, kapan {元気茶|げんきちゃ} diminum?','「{元気茶|げんきちゃ}」は いつ{飲|の}みますか。',['{体|からだ}の{調子|ちょうし}が{悪|わる}いとき','ねむいとき','{仕事|しごと}のとき','ひまなとき'],'{体|からだ}の{調子|ちょうし}が{悪|わる}いとき = ketika badan kurang sehat.']
+];
+const app=document.getElementById('app'),KEY='kuis23';
+const K={},R='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa o n ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po'.split(' ');
+[...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ'].forEach((c,i)=>K[c]=R[i]);
+const rom=t=>{let s=t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));const d=s[0]==='っ';if(d)s=s.slice(1);let r=K[s[0]]||'';const y={ゃ:'a',ゅ:'u',ょ:'o'}[s[1]];if(y)r=r.slice(0,-1)+(/^(shi|chi|ji)$/.test(r)?'':'y')+y;if(t.endsWith('ー'))r+=r.slice(-1);if(d&&r)r=(r[0]==='c'?'t':r[0])+r;return r};
+const baca=w=>w.match(/っ?.[ゃゅょ]?ー?/g).map(rom).join('');
+const unit=(b,r)=>`<span class="u">${b}<i>${r||'&nbsp;'}</i></span>`;
+const ruby=s=>s.replace(/\{([^|}]+)\|([^}]+)\}|っ?[ぁ-ゖァ-ヺ][ゃゅょャュョ]?ー?|[^\x00-\x7f]/g,(m,k,y)=>k?unit(`<ruby>${k}<rt>${y}</rt></ruby>`,baca(y)):unit(m,m==='は'?'wa':m==='へ'?'e':/[ぁ-ゖァ-ヺ]/.test(m)?rom(m):''));
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let list,n,score,streak,right,wrong,timer,left,opts,done,nama='',topik='semua';
+const LIMIT=25;
+function board(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function ranks(){const b=board();return b.length?'<ol>'+b.map(x=>`<li>${esc(x.n)}: <b>${x.s}</b> (${esc(x.t)})</li>`).join('')+'</ol>':'<p>Belum ada skor. Jadilah yang pertama!</p>'}
+function home(){
+ clearInterval(timer);list=null;
+ app.innerHTML=`<h1>Minna No Nihongo<br>Chapter 23 Quiz</h1>
+ <div class="card"><label for="nm">Nama pemain</label><input id="nm" maxlength="16" value="${esc(nama)}" placeholder="Tulis namamu">
+ <p>Pilih materi untuk mulai:</p><div class="row">
+ <button onclick="start('toki')">${ruby('～とき')}</button><button onclick="start('to')">${ruby('～と')}</button><button onclick="start('semua')">Semua soal</button></div></div>
+ <div class="card"><b>Ingat dulu!</b><p>${ruby('～とき = ketika. KK bentuk biasa, KS-い, KS-な + な, KB + の.<br>～と = kalau/begitu. KK bentuk kamus + と, lalu hasil yang pasti terjadi.')}</p></div>
+ <div class="card"><b>Papan peringkat di perangkat ini</b>${ranks()}</div>`;
+}
+function start(t){
+ nama=document.getElementById('nm')?.value.trim()||nama||'Pemain';
+ topik=t;list=mix(Q.filter(q=>t=='semua'||q[0]==t));n=score=streak=right=0;wrong=[];ask();
+}
+function ask(){
+ const q=list[n];done=false;left=LIMIT;opts=mix(q[3]);
+ app.innerHTML=`<div class="row"><b>Soal ${n+1} dari ${list.length}</b><b>Skor ${score}</b><button onclick="home()">Keluar</button></div>
+ <p id="bar"><i style="width:100%"></i></p><div class="card q"><small>${ruby(q[1])}</small><p lang="ja">${ruby(q[2])}</p></div>
+ <div class="grid">${opts.map((o,i)=>`<button class="ans a${i}" onclick="answer(${i})">${'▲◆●■'[i]} <span lang="ja">${ruby(o)}</span></button>`).join('')}</div><div id="fb"></div>`;
+ const end=Date.now()+LIMIT*1000;
+ timer=setInterval(()=>{left=Math.max(0,(end-Date.now())/1000);document.querySelector('#bar i').style.width=left/LIMIT*100+'%';if(!left)answer(-1)},100);
+}
+function answer(i){
+ if(done||!list)return;done=true;clearInterval(timer);
+ const q=list[n],ok=opts[i]===q[3][0];let pts=0;
+ if(ok){streak++;right++;pts=500+Math.round(left/LIMIT*500)+Math.min(streak-1,5)*100;score+=pts}else{streak=0;wrong.push(q)}
+ document.querySelectorAll('.ans').forEach((b,k)=>{b.disabled=true;if(opts[k]===q[3][0]){b.classList.add('ok');b.append(' ✓')}else if(k===i){b.classList.add('no');b.append(' ✗')}});
+ const fb=document.getElementById('fb');
+ fb.innerHTML=`<div class="card" style="text-align:center"><div class="hanko" style="color:${ok?'#1f9d55':'#e0294f'}">${ruby(ok?'{正解|せいかい}':'{残念|ざんねん}')}</div>
+ <h2>${ok?`Benar! +${pts}`:i<0?'Waktu habis!':'Belum tepat'}</h2>${streak>1?`<p>${streak} jawaban beruntun 🔥</p>`:''}<p>${ruby(q[4])}</p>
+ <button id="nx" onclick="next()">${n+1<list.length?'Soal berikutnya':'Lihat hasil'}</button></div>`;
+ document.getElementById('nx').focus({preventScroll:true});fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function next(){++n<list.length?ask():result()}
+function result(){
+ const label=topik=='semua'?'Semua':'～'+(topik=='toki'?'とき':'と');
+ try{localStorage.setItem(KEY,JSON.stringify([...board(),{n:nama,s:score,t:label}].sort((a,b)=>b.s-a.s).slice(0,5)))}catch(e){}
+ const p=right/list.length;list=null;
+ app.innerHTML=`<h1>${ruby(p>=.8?'すごい！Hebat!':p>=.5?'Bagus, terus berlatih!':'がんばって！Coba lagi!')}</h1>
+ <div class="card"><h2>${esc(nama)}: ${score} poin</h2><p>${right} dari ${right+wrong.length} benar</p><button onclick="start(topik)">Main lagi</button> <button onclick="home()">Ke beranda</button></div>
+ ${wrong.length?'<div class="card"><b>Pelajari lagi</b>'+wrong.map(q=>`<p lang="ja">${ruby(q[2])}<br>✓ ${ruby(q[3][0])}<br><small>${ruby(q[4])}</small></p>`).join('')+'</div>':''}
+ <div class="card"><b>Papan peringkat</b>${ranks()}</div>`;scrollTo(0,0);
+}
+addEventListener('keydown',e=>{if(list&&!done&&e.key>='1'&&e.key<='4')answer(e.key-1)});
+const tg=document.getElementById('tg');
+function romaji(on){document.body.classList.toggle('off',!on);tg.textContent=on?'Sembunyikan romaji':'Tampilkan romaji';try{localStorage.setItem(KEY+'r',on?'1':'0')}catch(e){}}
+tg.onclick=()=>romaji(document.body.classList.contains('off'));
+let awal=true;try{awal=localStorage.getItem(KEY+'r')!=='0'}catch(e){}
+romaji(awal);
+home();
+</script>
+</body>
+</html>
